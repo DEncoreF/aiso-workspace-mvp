@@ -108,7 +108,7 @@ function activityDetailHtml(detail, i) {
     const lines = String(detail).split('\n');
     const row = t => {
         const shown = shortenLogLine(t);
-        return shown === t ? `<div>${esc(t)}</div>` : `<div title="${esc(t)}">${esc(shown)}</div>`;
+        return shown === t ? `<div>${esc(t)}</div>` : `<div class="log-line-trunc" data-full="${esc(t)}">${esc(shown)}</div>`;
     };
     const style = 'font-size:12px;color:#86868b;margin-top:1px';
     if (lines.length <= 5) return `<div style="${style}">${lines.map(row).join('')}</div>`;

@@ -78,6 +78,11 @@ let ORG_TYPE_REGISTRY = [
     { key: 'OPERATOR', type: 'OPERATOR', subtype: null, label: 'Operator', ceiling: { ...ORG_TYPE_ALLOWED.OPERATOR } },
 ];
 
+// MegaBank's Note was edited once (see SEED_EXTRA_LOGS): long enough that the
+// Activity Log shortens both values to 80 characters and shows them in full on
+// hover (SA V2 4.8.1).
+const SEED_MEGABANK_NOTE_BEFORE = 'Billing contact: Tom Baker (tom@megabank.com). Contract renews every June; invoices go to Finance in Taipei.';
+const SEED_MEGABANK_NOTE = "Billing contact: Amy Zhang (amy@megabank.com) from 2026-11. Contract renews every June; invoices go to Finance in Taipei, PO number required on every invoice. On-site visits need 3 days' notice to building security.";
 let ORGS = [
     // AISO is the operator only. Its vendor side belongs in a separate org,
     // which waits until vendor orgs open (SA V2 D32).
@@ -90,7 +95,7 @@ let ORGS = [
     { id: 'v-kdan', customer_type: null, name: 'KDAN', types: ['VENDOR'], vendor_type: 'SOFTWARE', status: 'active',
       contact_email: '', note: '', created_at: '2025-01-01T00:00:00.000Z', updated_at: '2025-01-01T00:00:00.000Z' },
     { id: 'c-megabank', name: 'MegaBank Corp', types: ['CUSTOMER'], vendor_type: null, customer_type: 'ENTERPRISE', status: 'active',
-      contact_email: 'tom@megabank.com', note: '', created_at: '2025-06-01T00:00:00.000Z', updated_at: '2025-06-01T00:00:00.000Z' },
+      contact_email: 'tom@megabank.com', note: SEED_MEGABANK_NOTE, created_at: '2025-06-01T00:00:00.000Z', updated_at: '2026-10-20T03:15:00.000Z' },
     { id: 'c-govcloud', name: 'GovCloud Agency', types: ['CUSTOMER'], vendor_type: null, customer_type: 'ENTERPRISE', status: 'active',
       contact_email: 'robert@govcloud.gov', note: '', created_at: '2025-06-01T00:00:00.000Z', updated_at: '2025-06-01T00:00:00.000Z' },
     // One person who bought directly: no members, no roles to manage.
@@ -376,7 +381,7 @@ let PRODUCTS = [
 // Additional mock catalog entries keep both product lists above one page so
 // pagination, filtering, sorting, archived states, and history expansion can
 // be exercised without manually creating products.
-const MOCK_DATA_VERSION = 5;
+const MOCK_DATA_VERSION = 6;
 const MOCK_HARDWARE_PRODUCTS = [
     { name: 'EdgeCore AI MiniPC', model: 'EC-MP100', brand: 'EdgeCore', category: 'miniPC', status: 'published', aidaptiv: true, format: 'standard' },
     { name: 'VisionBox Edge AI', model: 'VB-AI200', brand: 'Aetina', category: 'AI Box', status: 'draft', aidaptiv: false, format: 'standard' },
@@ -484,6 +489,14 @@ const SEED_PRODUCT_CREATED_LOGS = PRODUCTS
         is_mock: true,
     }))
     .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+// Seeded entries other than product creation; seed_id lets an older save pick
+// up the ones it lacks.
+const SEED_EXTRA_LOGS = [
+    { seed_id: 'log-megabank-note', action: 'Organization updated', productName: 'MegaBank Corp',
+      detail: `Note: ${SEED_MEGABANK_NOTE_BEFORE} → ${SEED_MEGABANK_NOTE}`,
+      timestamp: '2026-10-20T03:15:00.000Z', module: 'Organizations',
+      user: 'System Root', org_id: null, actor_role: 'Super Admin', is_mock: true },
+];
 
 // ═══════════════════════════════════════════════════════════════════
 // NAV CONFIG — per role
@@ -962,4 +975,5 @@ const HTTP_ERROR_MESSAGES = {
 let createProductState = { type: null, hardwareImage: null, softwareIcon: null, softwareImages: [] };
 
 let sortState = { software: { key: null, dir: 'asc' }, hardware: { key: null, dir: 'asc' } };
-let ACTIVITY_LOG = SEED_PRODUCT_CREATED_LOGS.map(log => ({ ...log }));
+let ACTIVITY_LOG = [...SEED_EXTRA_LOGS, ...SEED_PRODUCT_CREATED_LOGS].map(log => ({ ...log }))
+    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));

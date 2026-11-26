@@ -789,6 +789,15 @@
         .view-as-item { display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border-radius:8px; border:none; background:transparent; font-size:13px; color:#1d1d1f; cursor:pointer; text-align:left }
         .view-as-item:hover { background:#f5f5f7 } .view-as-item.active { background:#eef1ff; color:#1432E6; font-weight:600 }
         .view-as-label { font-size:10px; color:#c7c7cc; text-transform:uppercase; letter-spacing:0.06em; padding:6px 10px 4px }
+        /* Activity Log: a detail line with a shortened value shows the full line on hover (SA V2 4.8.1) */
+        .log-line-trunc { position: relative; cursor: default; }
+        .log-line-trunc:hover { color: #1d1d1f; }
+        .log-line-trunc:hover::after {
+            content: attr(data-full); position: absolute; left: 0; top: 100%; margin-top: 4px; z-index: 40;
+            width: max-content; max-width: min(560px, 80vw); white-space: normal; overflow-wrap: anywhere;
+            background: #1d1d1f; color: #fff; font-size: 12px; line-height: 1.5; padding: 8px 10px;
+            border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.18); pointer-events: none;
+        }
     </style>
 </head>
 <body class="min-h-screen">

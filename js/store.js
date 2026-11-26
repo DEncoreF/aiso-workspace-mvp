@@ -185,6 +185,7 @@ const Store = (function () {
                 ACTIVITY_LOG = [
                     ...data.ACTIVITY_LOG,
                     ...SEED_PRODUCT_CREATED_LOGS.filter(log => !createdProductNames.has(log.productName)),
+                    ...SEED_EXTRA_LOGS.filter(log => !data.ACTIVITY_LOG.some(saved => saved.seed_id === log.seed_id)).map(log => ({ ...log })),
                 ].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
             } else {
                 ACTIVITY_LOG = data.ACTIVITY_LOG;
