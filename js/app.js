@@ -22,10 +22,20 @@ function activityModule(action) {
 // One line per changed field: "[Field]: [before] → [after]". Lists record
 // additions and removals, blank values read "—", and a change that leaves every
 // field as it was writes no entry (callers skip an empty result).
-function logValue(v, max = 80) {
+// Values are stored in full (line breaks become spaces so each field stays on
+// one line); the Activity Log page shortens long ones when it draws them.
+function logValue(v) {
     const t = String(v ?? '').replace(/\s+/g, ' ').trim();
-    if (!t) return '—';
-    return t.length > max ? `${t.slice(0, max)}…` : t;
+    return t || '—';
+}
+// Display only: each value over 80 characters shows its first 80 and "…".
+// A line reads "[Label]: [before] → [after]"; anything else is one value.
+const LOG_VALUE_MAX = 80;
+function shortenLogLine(line) {
+    const cut = t => t.length > LOG_VALUE_MAX ? `${t.slice(0, LOG_VALUE_MAX)}…` : t;
+    const colon = line.indexOf(': ');
+    const head = colon >= 0 ? line.slice(0, colon + 2) : '';
+    return head + line.slice(head.length).split(' → ').map(cut).join(' → ');
 }
 function fieldChange(label, before, after, prefix = '') {
     const b = String(before ?? '').trim(), a = String(after ?? '').trim();
@@ -96,7 +106,10 @@ function orderChangeLines(prev, prevLines, rec, newLines, moved) {
 // Detail lines past the fifth fold into "+ n more"; Search still sees them all.
 function activityDetailHtml(detail, i) {
     const lines = String(detail).split('\n');
-    const row = t => `<div>${esc(t)}</div>`;
+    const row = t => {
+        const shown = shortenLogLine(t);
+        return shown === t ? `<div>${esc(t)}</div>` : `<div title="${esc(t)}">${esc(shown)}</div>`;
+    };
     const style = 'font-size:12px;color:#86868b;margin-top:1px';
     if (lines.length <= 5) return `<div style="${style}">${lines.map(row).join('')}</div>`;
     return `<div style="${style}">${lines.slice(0, 5).map(row).join('')}<div id="al-more-${i}" hidden>${lines.slice(5).map(row).join('')}</div>`
